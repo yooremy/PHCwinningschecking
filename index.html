@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Portal - Modern Financial Dashboard</title>
+  <style>
+    :root {
+      --bg-main: #070a12;
+      --glass-bg: rgba(15, 23, 42, 0.55);
+      --glass-bg-hover: rgba(30, 41, 59, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      padding-bottom: 5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Glows for Glass Effect */
+    .bg-glow-1 {
+      position: fixed;
+      top: -10%;
+      left: 10%;
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.35) 0%, rgba(0, 0, 0, 0) 70%);
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(40px);
+    }
+
+    .bg-glow-2 {
+      position: fixed;
+      bottom: 5%;
+      right: 10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(0, 0, 0, 0) 70%);
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(50px);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Glassmorphism Card Styling */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .brand-logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .brand-logo span {
+      color: var(--accent);
+    }
+
+    .brand-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.35rem;
+    }
+
+    /* Form Inputs with Translucent Glass Style */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(7, 10, 18, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.85rem;
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Dashboard UI Elements */
+    .user-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: white;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Balance Display Card */
+    .balance-box {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .balance-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .balance-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .main-balance {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 0.5rem 0;
+      letter-spacing: -0.02em;
+    }
+
+    /* Wallet List */
+    .section-header {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wallet-item {
+      background: rgba(7, 10, 18, 0.5);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .wallet-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .wallet-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .wallet-bal {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .address-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Glass Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 2rem);
+      max-width: 420px;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      display: flex;
+      justify-content: space-around;
+      padding: 0.75rem 0;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Lighting Effects for Glassmorphism -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <div class="app-container">
+    
+    <!-- LOGIN CARD -->
+    <div id="loginCard" class="card">
+      <div class="brand-header">
+        <div class="brand-logo"><span>NOVA</span> PORTAL</div>
+        <div class="brand-subtitle">Secure Multi-Currency Account Management</div>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="username">Email or Client ID</label>
+          <input type="email" id="username" placeholder="user@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+        <div id="loginError" class="error-msg hidden">Invalid password. Please try again.</div>
+        <button type="submit" class="btn-primary" style="margin-top: 1rem;">Sign In to Dashboard</button>
+      </form>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="appBody" class="hidden">
+
+      <div class="user-topbar">
+        <div class="user-profile">
+          <div class="avatar-circle" id="userAvatar">AN</div>
+          <div>
+            <div style="font-weight: 700; font-size: 0.95rem;" id="userDisplay">Alex Nova</div>
+            <span class="status-badge">● Verified Client</span>
+          </div>
+        </div>
+        <button id="logoutBtn" style="background:none; border:none; color: var(--text-secondary); cursor:pointer; font-size: 0.8rem;">Logout</button>
+      </div>
+
+      <!-- HOME VIEW -->
+      <div id="homeView" class="card">
+        <div class="balance-box">
+          <div class="balance-box-header">
+            <span class="balance-label">Total Portfolio Balance</span>
+            <button class="toggle-btn" id="toggleBalanceBtn">Hide</button>
+          </div>
+          <div class="main-balance" id="totalBalanceDisplay">$2,400,640.50</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary);">Last updated: Just now</div>
+        </div>
+
+        <div class="section-header">
+          <span>Assigned Wallet Addresses</span>
+          <span style="font-size: 0.75rem; color: var(--text-secondary);">3 Active</span>
+        </div>
+
+        <div class="wallet-item">
+          <div class="wallet-info">
+            <span class="wallet-name">Bitcoin (BTC)</span>
+            <span class="wallet-bal">0.185 BTC</span>
+          </div>
+          <div class="address-bar">
+            <span id="btcAddr">bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</span>
+            <button class="copy-btn" onclick="copyAddress('btcAddr')">Copy</button>
+          </div>
+        </div>
+
+        <div class="wallet-item">
+          <div class="wallet-info">
+            <span class="wallet-name">Ethereum (ETH)</span>
+            <span class="wallet-bal">2.400 ETH</span>
+          </div>
+          <div class="address-bar">
+            <span id="ethAddr">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</span>
+            <button class="copy-btn" onclick="copyAddress('ethAddr')">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSFER VIEW -->
+      <div id="transferView" class="card hidden">
+        <div class="section-header" style="margin-bottom: 1.25rem;">
+          <span style="font-size: 1rem;">Send / Transfer Funds</span>
+        </div>
+        <form id="transferForm">
+          <div class="form-group">
+            <label for="sourceAccount">Select Source Account</label>
+            <select id="sourceAccount">
+              <option value="usd">USD Checking Account ($2,400,640.50)</option>
+              <option value="btc">Bitcoin Wallet (0.185 BTC)</option>
+              <option value="eth">Ethereum Wallet (2.400 ETH)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recipient">Recipient Account / Wallet Address</label>
+            <input type="text" id="recipient" placeholder="Enter account number or crypto address" required>
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount ($)</label>
+            <input type="number" id="amount" placeholder="0.00" step="0.01" min="1" required>
+          </div>
+
+          <div class="form-group">
+            <label for="memo">Note / Description (Optional)</label>
+            <input type="text" id="memo" placeholder="Payment for services">
+          </div>
+
+          <button type="submit" class="btn-primary">Confirm Transfer</button>
+        </form>
+      </div>
+
+      <!-- BOTTOM NAVIGATION -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" id="navHome" onclick="switchTab('home')">
+          <span>🏠</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" id="navTransfer" onclick="switchTab('transfer')">
+          <span>↗️</span>
+          <span>Transfer</span>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginCard = document.getElementById('loginCard');
+    const loginError = document.getElementById('loginError');
+    const appBody = document.getElementById('appBody');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userDisplay = document.getElementById('userDisplay');
+    const userAvatar = document.getElementById('userAvatar');
+    const toggleBalanceBtn = document.getElementById('toggleBalanceBtn');
+    const totalBalanceDisplay = document.getElementById('totalBalanceDisplay');
+    const transferForm = document.getElementById('transferForm');
+
+    // Designated Password Definition
+    const REQUIRED_PASSWORD = "Portal$login1717";
+    let isHidden = false;
+
+    // Login Validation Logic
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('username').value;
+      const pass = document.getElementById('password').value;
+
+      // Check if password matches designated value
+      if (pass === REQUIRED_PASSWORD) {
+        loginError.classList.add('hidden');
+        
+        // Extract display name from email (part before @)
+        const namePart = email.split('@')[0];
+        const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+        
+        userDisplay.textContent = formattedName;
+        userAvatar.textContent = formattedName.substring(0, 2).toUpperCase();
+
+        loginCard.classList.add('hidden');
+        appBody.classList.remove('hidden');
+      } else {
+        loginError.classList.remove('hidden');
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', () => {
+      loginForm.reset();
+      loginError.classList.add('hidden');
+      appBody.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+    });
+
+    // Balance visibility toggle
+    toggleBalanceBtn.addEventListener('click', () => {
+      isHidden = !isHidden;
+      totalBalanceDisplay.textContent = isHidden ? '••••••••' : '$2,400,640.50';
+      toggleBalanceBtn.textContent = isHidden ? 'Show' : 'Hide';
+    });
+
+    // Copy to Clipboard
+    function copyAddress(elementId) {
+      const textToCopy = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        alert('Address copied to clipboard!');
+      });
+    }
+
+    // Switch View Tabs
+    function switchTab(tabName) {
+      const homeView = document.getElementById('homeView');
+      const transferView = document.getElementById('transferView');
+      const navHome = document.getElementById('navHome');
+      const navTransfer = document.getElementById('navTransfer');
+
+      if (tabName === 'home') {
+        homeView.classList.remove('hidden');
+        transferView.classList.add('hidden');
+        navHome.classList.add('active');
+        navTransfer.classList.remove('active');
+      } else if (tabName === 'transfer') {
+        homeView.classList.add('hidden');
+        transferView.classList.remove('hidden');
+        navHome.classList.add('active');
+        navTransfer.classList.remove('active');
+      }
+    }
+
+    // Transfer Submit Handler
+    transferForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = document.getElementById('amount').value;
+      const recipient = document.getElementById('recipient').value;
+      alert(`Transfer of $${amount} to ${recipient} initiated!`);
+      transferForm.reset();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
